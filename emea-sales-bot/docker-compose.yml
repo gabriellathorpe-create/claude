@@ -8,3 +8,11 @@ services:
       - .env
     volumes:
       - ./logs:/app/logs
+    healthcheck:
+      # Treat the process as healthy while the scheduler loop is running.
+      # The log file is written to on every scheduled post and on startup.
+      test: ["CMD", "python", "-c", "import os, time; st = os.stat('logs/bot.log'); assert time.time() - st.st_mtime < 3700, 'log stale'"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
